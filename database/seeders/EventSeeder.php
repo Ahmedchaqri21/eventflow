@@ -25,8 +25,9 @@ class EventSeeder extends Seeder
         $catFestival = Category::where('slug', 'festivals')->first();
         $catTheatre = Category::where('slug', 'theatre')->first();
 
-        $venueCasa = Venue::where('city', 'Casablanca')->first();
-        $venueRabat = Venue::where('city', 'Rabat')->first();
+        $venueCasa = Venue::where('name', 'Complexe Sportif Mohammed V')->first() ?? Venue::where('city', 'Casablanca')->first();
+        $venueMoulayAbdellah = Venue::where('name', 'Complexe Sportif Prince Moulay Abdellah')->first();
+        $venueRabat = Venue::where('name', 'Théâtre National Mohammed V')->first() ?? Venue::where('city', 'Rabat')->first();
         $venueKech = Venue::where('city', 'Marrakech')->first();
 
         $eventService = app(EventService::class);
@@ -68,6 +69,44 @@ class EventSeeder extends Seeder
                 'color_code' => '#10b981',
             ]);
             $eventService->generateSeatsForSection($event1->id, $s3->id, 4, 15, 360); // 60 seats
+        }
+
+        // 1b. Derby Rabat au Complexe Sportif Prince Moulay Abdellah
+        if ($sportOrg && $catSport && $venueMoulayAbdellah && !Event::where('slug', 'choc-rabat-asfar-vs-fus')->exists()) {
+            $eventMoulay = Event::create([
+                'organizer_id' => $sportOrg->id,
+                'category_id' => $catSport->id,
+                'venue_id' => $venueMoulayAbdellah->id,
+                'title' => 'Choc de la Capitale : AS FAR vs Fath Union Sport',
+                'slug' => 'choc-rabat-asfar-vs-fus',
+                'description' => "Le grand choc de Rabat au Complexe Sportif Prince Moulay Abdellah. Une rencontre au sommet entre les Militaires et le Fath dans l'une des plus belles enceintes sportives du Royaume.\n\nContrôle d'accès par QR Code unique. Portes ouvertes 2h30 avant le match.",
+                'image_path' => null,
+                'start_time' => Carbon::now()->addDays(18)->setTime(20, 0),
+                'end_time' => Carbon::now()->addDays(18)->setTime(22, 30),
+                'doors_open_at' => Carbon::now()->addDays(18)->setTime(17, 30),
+                'status' => 'published',
+            ]);
+
+            $s1 = $eventMoulay->sections()->create([
+                'name' => 'Tribune Royale VIP',
+                'price' => 500.00,
+                'color_code' => '#e11d48',
+            ]);
+            $eventService->generateSeatsForSection($eventMoulay->id, $s1->id, 3, 10, 40);
+
+            $s2 = $eventMoulay->sections()->create([
+                'name' => 'Tribune Est Couverte',
+                'price' => 200.00,
+                'color_code' => '#4f46e5',
+            ]);
+            $eventService->generateSeatsForSection($eventMoulay->id, $s2->id, 4, 12, 180);
+
+            $s3 = $eventMoulay->sections()->create([
+                'name' => 'Virage Nord Askary',
+                'price' => 70.00,
+                'color_code' => '#10b981',
+            ]);
+            $eventService->generateSeatsForSection($eventMoulay->id, $s3->id, 4, 15, 360);
         }
 
         // 2. Concert Symphonique Andalou

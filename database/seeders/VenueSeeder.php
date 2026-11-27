@@ -20,6 +20,12 @@ class VenueSeeder extends Seeder
                 'capacity' => 45000,
             ],
             [
+                'name' => 'Complexe Sportif Prince Moulay Abdellah',
+                'address' => 'Avenue Allal El Fassi',
+                'city' => 'Rabat',
+                'capacity' => 53000,
+            ],
+            [
                 'name' => 'Théâtre National Mohammed V',
                 'address' => 'Avenue Al Mansour Addahbi',
                 'city' => 'Rabat',

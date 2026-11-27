@@ -34,4 +34,29 @@ class UpdateEventRequest extends FormRequest
             'status' => ['required', 'in:draft,published,completed,cancelled'],
         ];
     }
+
+    /**
+     * Configure the validator instance with sport venue constraint.
+     */
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator) {
+            if ($this->filled('category_id') && $this->filled('venue_id')) {
+                $category = \App\Models\Category::find($this->category_id);
+                if ($category && in_array(strtolower($category->slug ?? ''), ['sports', 'sport'])) {
+                    $venue = \App\Models\Venue::find($this->venue_id);
+                    $allowed = [
+                        'Complexe Sportif Mohammed V',
+                        'Complexe Sportif Prince Moulay Abdellah',
+                    ];
+                    if (!$venue || !in_array($venue->name, $allowed)) {
+                        $validator->errors()->add(
+                            'venue_id',
+                            'Pour les événements sportifs, seuls les stades Complexe Sportif Mohammed V (Casablanca) et Complexe Sportif Prince Moulay Abdellah (Rabat) sont autorisés.'
+                        );
+                    }
+                }
+            }
+        });
+    }
 }
